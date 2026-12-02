@@ -80,6 +80,22 @@ describe('feed api', () => {
     expect(posts[0].author).toBe('Test User');
   });
 
+  it('reads legacy posts and their existing comments without a profiles relationship', async () => {
+    const builder = createQueryBuilder({
+      data: [{ id: 8, quartier_id: 1, author: 'Habitant', content: 'Message existant',
+        comments: [{ id: 3, author: 'Voisin', content: 'Réponse existante' }], reactions: [] }],
+      error: null,
+    });
+    mockFrom.mockReturnValue(builder);
+    const { fetchFeedPosts } = await import('./feed');
+    const posts = await fetchFeedPosts(1);
+    expect(posts[0].author).toBe('Habitant');
+    expect(posts[0].comments[0].content).toBe('Réponse existante');
+    expect(builder.select).toHaveBeenCalledWith(expect.not.stringContaining('profiles!author_id'));
+    expect(builder.is).not.toHaveBeenCalled();
+    expect(builder.order).toHaveBeenCalledWith('id', { ascending: false });
+  });
+
   it('fetchFeedPosts returns empty array on error', async () => {
     mockFrom.mockReturnValue(createQueryBuilder({ data: null, error: new Error('fail') }));
 
