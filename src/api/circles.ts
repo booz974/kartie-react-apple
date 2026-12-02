@@ -6,8 +6,7 @@ export async function fetchCircles(quartierId: number, userId: string | null | u
     const { data: allCircles, error } = await supabase
       .from('neighborhood_circles')
       .select('*, circle_members(count)')
-      .eq('quartier_id', quartierId)
-      .is('deleted_at', null);
+      .eq('quartier_id', quartierId);
 
     if (error) throw error;
 

@@ -8,15 +8,7 @@ import Notice from '@/components/ui/Notice';
 import { Page } from '@/components/ui/Page';
 import Skeleton, { SkeletonText } from '@/components/ui/Skeleton';
 import { useNews } from '@/queries/territory';
-
-function formatDate(dateString: string | null | undefined): string {
-  if (!dateString) return '';
-  return new Date(dateString).toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-}
+import { formatNewsDate } from '@/utils/dateFormatter';
 
 function BackButton({ onClick }: { onClick: () => void }) {
   return (
@@ -100,7 +92,7 @@ export default function NewsView() {
     );
   }
 
-  const publishedOn = formatDate(news.date);
+  const publishedOn = formatNewsDate(news.date);
   const imageUrl = (news.image_url as string) || '';
 
   return (

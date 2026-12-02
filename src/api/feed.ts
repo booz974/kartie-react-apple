@@ -43,8 +43,7 @@ export function formatPost(post: Record<string, unknown> | null | undefined): Fe
 
 const FEED_SELECT = `
   *,
-  author:profiles!author_id(first_name, last_name, avatar_url),
-  comments:feed_comments(*, author:profiles!author_id(first_name, last_name, avatar_url)),
+  comments:feed_comments(*),
   reactions:feed_post_reactions(*)
 `;
 
@@ -54,8 +53,9 @@ export async function fetchFeedPosts(quartierId: number): Promise<FeedPost[]> {
       .from('feed_posts')
       .select(FEED_SELECT)
       .eq('quartier_id', quartierId)
-      .is('deleted_at', null)
-      .order('created_at', { ascending: false });
+      // The existing database stores the author directly on each post and
+      // uses sequential IDs; it has no author_id, deleted_at or created_at.
+      .order('id', { ascending: false });
 
     if (error) throw error;
 
@@ -73,7 +73,7 @@ export async function createPost(
     const { data, error } = await supabase
       .from('feed_posts')
       .insert(postData)
-      .select('*, author:profiles!author_id(first_name, last_name, avatar_url)')
+      .select('*')
       .single();
 
     if (error) throw error;
@@ -91,7 +91,7 @@ export async function addComment(
     const { data, error } = await supabase
       .from('feed_comments')
       .insert(commentData)
-      .select('*, author:profiles!author_id(first_name, last_name, avatar_url)')
+      .select('*')
       .single();
 
     if (error) throw error;
