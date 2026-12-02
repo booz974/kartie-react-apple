@@ -178,7 +178,7 @@ export default function AppShell() {
             <div className="flex flex-col gap-2">
               <p className="k-eyebrow">Explorer</p>
               <Link to="/quartiers" className="k-footnote k-ink-secondary hover:text-accent-ink">
-                Les 20 quartiers
+                Les quartiers
               </Link>
               <Link to="/chat" className="k-footnote k-ink-secondary hover:text-accent-ink">
                 Assistant Kartie
