@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import AlaUne from '@/features/admin/components/AlaUne';
+import AlaUneDetail from '@/features/admin/components/AlaUneDetail';
 import QuartierCard from '@/features/territory/components/QuartierCard';
 import Button, { buttonClass } from '@/components/ui/Button';
 import Chip from '@/components/ui/Chip';
@@ -38,7 +40,7 @@ const SHORTCUTS: {
     to: '/quartiers',
     emoji: '📍',
     title: 'Les quartiers',
-    detail: 'Vingt territoires à explorer',
+    detail: 'Les territoires de Saint-Denis à explorer',
     tone: 'quartier',
   },
   {
@@ -52,6 +54,7 @@ const SHORTCUTS: {
 
 export default function HomeView() {
   const navigate = useNavigate();
+  const [selectedHighlight, setSelectedHighlight] = useState<AlaUneContent | null>(null);
   const toast = useToast();
   const session = useAuthStore((state) => state.session);
   const profile = useAuthStore((state) => state.profile);
@@ -98,11 +101,11 @@ export default function HomeView() {
   }
 
   function handleViewAlaUneArticle(article: AlaUneContent & { description?: string | null }) {
-    navigate(`/actualites/${article.id}`);
+    setSelectedHighlight(article);
   }
 
   function handleViewAlaUneEvent(event: AlaUneContent & { date?: string | null }) {
-    navigate(`/events/${event.id}`);
+    setSelectedHighlight(event);
   }
 
   return (
@@ -121,7 +124,7 @@ export default function HomeView() {
         </h1>
 
         <p className="k-callout k-ink-secondary k-measure mt-5">
-          Kartie réunit les vingt quartiers de la ville : leurs actualités, leurs événements, leurs
+          Kartie réunit les quartiers de la ville : leurs actualités, leurs événements, leurs
           associations, et les décisions auxquelles vous pouvez prendre part.
         </p>
 
@@ -217,7 +220,7 @@ export default function HomeView() {
       <Section
         id="quartiers"
         title="📍 Zoom sur les territoires"
-        description="Vingt quartiers, chacun avec son histoire, ses défis et ses projets."
+        description="Chaque quartier a son histoire, ses défis et ses projets."
         action={
           <Link
             to="/quartiers"
@@ -244,6 +247,9 @@ export default function HomeView() {
           </div>
         )}
       </Section>
+      {selectedHighlight ? (
+        <AlaUneDetail item={selectedHighlight} onClose={() => setSelectedHighlight(null)} />
+      ) : null}
     </Page>
   );
 }
