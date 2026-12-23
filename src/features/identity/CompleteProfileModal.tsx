@@ -45,7 +45,6 @@ export default function CompleteProfileModal({
         first_name: form.first_name,
         last_name: form.last_name,
         avatar_url: form.avatar_url || `https://i.pravatar.cc/150?u=${session.user.id}`,
-        updated_at: new Date(),
       };
 
       await upsertProfile(updates);

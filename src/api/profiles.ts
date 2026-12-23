@@ -32,12 +32,27 @@ export interface ProfileUpsert {
   first_name: string;
   last_name: string;
   avatar_url: string;
-  updated_at?: Date | string;
 }
 
-export async function upsertProfile(updates: ProfileUpsert): Promise<void> {
-  const { error } = await supabase.from('profiles').upsert(updates);
+/**
+ * Enregistre le profil de l'utilisateur connecté.
+ *
+ * La ligne est créée par la base à l'inscription (trigger sur `auth.users`) : le
+ * client la met à jour, il ne l'insère pas. Seules les colonnes éditables sont
+ * envoyées, et l'absence de ligne modifiée est une erreur.
+ */
+export async function upsertProfile(updates: ProfileUpsert): Promise<Profile> {
+  const { id, first_name, last_name, avatar_url } = updates;
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ first_name, last_name, avatar_url })
+    .eq('id', id)
+    .select(PROFILE_COLUMNS)
+    .maybeSingle();
+
   if (error) throw error;
+  if (!data) throw new Error(`Aucun profil mis à jour pour l'utilisateur ${id}`);
+  return data;
 }
 
 export async function listQuartiers(): Promise<Array<{ id: number; name: string }>> {
